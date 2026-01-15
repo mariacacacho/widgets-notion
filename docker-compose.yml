@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  notion-widgets:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notion-widgets
+    ports:
+      - "9080:80"
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.notion-widgets.rule=Host(`widgets.your-domain.com`)"
+      - "traefik.http.routers.notion-widgets.entrypoints=websecure"
+      - "traefik.http.routers.notion-widgets.tls.certresolver=letsencrypt"
+      - "traefik.http.services.notion-widgets.loadbalancer.server.port=80"
